@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYPERDRIVE // Futuristic 3D Hypercar Showroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid-overlay"></div>
+
+  <!-- Top Futuristic Navbar -->
+  <header class="navbar glass-panel">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-name">HYPERDRIVE<span class="accent">3D</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#showroom" class="active">Showroom</a>
+      <a href="#featured">Featured</a>
+      <a href="#comparison">Specs Matrix</a>
+    </nav>
+    <div class="nav-status">
+      <span class="status-pill"><span class="pulse"></span> LIVE WEBGL 2.0</span>
+    </div>
+  </header>
+
+  <!-- Full-Screen 3D Showroom Section -->
+  <section id="showroom" class="showroom-section">
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Left HUD: Car Model, Paint & Lighting -->
+    <aside class="hud-left glass-panel">
+      <div class="hud-header">
+        <span class="hud-tag">CONFIGURATOR // V4.2</span>
+        <h1 id="car-title">PHANTOM X9</h1>
+        <p id="car-subtitle" class="car-subtitle">Quantum Aero Hypercar</p>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">SELECT HYPERCAR</label>
+        <div class="model-selector" id="model-selector">
+          <button class="model-btn active" data-model="phantom">Phantom X9</button>
+          <button class="model-btn" data-model="cybervortex">CyberVortex GT</button>
+          <button class="model-btn" data-model="solaris">Solaris EV-R</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">CHASSIS PAINT</label>
+        <div class="color-swatches" id="color-swatches">
+          <button class="swatch active" data-color="#00f3ff" style="--swatch:#00f3ff" title="Cyber Cyan"></button>
+          <button class="swatch" data-color="#ff007f" style="--swatch:#ff007f" title="Neon Magenta"></button>
+          <button class="swatch" data-color="#8b5cf6" style="--swatch:#8b5cf6" title="Quantum Violet"></button>
+          <button class="swatch" data-color="#ff4d00" style="--swatch:#ff4d00" title="Solaris Orange"></button>
+          <button class="swatch" data-color="#e2e8f0" style="--swatch:#e2e8f0" title="Titanium White"></button>
+          <button class="swatch" data-color="#111827" style="--swatch:#111827" title="Stealth Obsidian"></button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label class="control-label">LIGHTING ENVIRONMENT</label>
+        <div class="lighting-selector" id="lighting-selector">
+          <button class="light-btn active" data-light="cyberpunk">Neon Cyberpunk</button>
+          <button class="light-btn" data-light="studio">Studio White</button>
+          <button class="light-btn" data-light="sunset">Sunset Drive</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right HUD: Animated Specs & Auto-Rotate -->
+    <aside class="hud-right glass-panel">
+      <div class="specs-header">
+        <span class="hud-tag">TELEMETRY</span>
+        <button id="auto-rotate-btn" class="toggle-btn active" aria-pressed="true">
+          <span class="toggle-dot"></span> AUTO-ROTATE
+        </button>
+      </div>
+
+      <div class="specs-grid">
+        <div class="spec-card">
+          <span class="spec-label">TOP SPEED</span>
+          <div class="spec-value"><span id="spec-speed">428</span> <small>km/h</small></div>
+          <div class="spec-bar"><div class="spec-fill" id="bar-speed" style="width: 92%"></div></div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-label">0–100 KM/H</span>
+          <div class="spec-value"><span id="spec-accel">1.85</span> <small>sec</small></div>
+          <div class="spec-bar"><div class="spec-fill" id="bar-accel" style="width: 96%"></div></div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-label">HORSEPOWER</span>
+          <div class="spec-value"><span id="spec-hp">1,850</span> <small>HP</small></div>
+          <div class="spec-bar"><div class="spec-fill" id="bar-hp" style="width: 90%"></div></div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-label">RANGE / BATTERY</span>
+          <div class="spec-value"><span id="spec-range">780</span> <small>km / 140 kWh</small></div>
+          <div class="spec-bar"><div class="spec-fill" id="bar-range" style="width: 85%"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom HUD: Camera View Controls -->
+    <div class="hud-bottom glass-panel">
+      <span class="cam-label">CAMERA</span>
+      <div class="camera-buttons" id="camera-buttons">
+        <button class="cam-btn active" data-view="orbit">Orbit</button>
+        <button class="cam-btn" data-view="front">Front</button>
+        <button class="cam-btn" data-view="rear">Rear</button>
+        <button class="cam-btn" data-view="side">Side</button>
+        <button class="cam-btn" data-view="top">Top</button>
+      </div>
+      <span class="drag-hint">Drag to Orbit • Scroll to Zoom</span>
+    </div>
+
+    <a href="#featured" class="scroll-cue">
+      <span>EXPLORE FLEET</span>
+      <div class="chevron"></div>
+    </a>
+  </section>
+
+  <!-- Featured Hypercars Section -->
+  <section id="featured" class="content-section">
+    <div class="section-header">
+      <span class="hud-tag">NEXT-GEN FLEET</span>
+      <h2>Featured Hypercars</h2>
+      <p>Click any model below to load it directly into the live 3D showroom.</p>
+    </div>
+
+    <div class="cards-grid">
+      <article class="car-card glass-panel" data-select-model="phantom">
+        <div class="card-badge">FLAGSHIP</div>
+        <h3>Phantom X9</h3>
+        <p>Active plasma-vent aerodynamics with dual-axis carbon wing and 1,850 HP tri-motor drive.</p>
+        <ul class="card-stats">
+          <li><strong>428 km/h</strong> Top Speed</li>
+          <li><strong>1.85 s</strong> 0–100 km/h</li>
+          <li><strong>140 kWh</strong> Solid-State</li>
+        </ul>
+        <button class="card-cta">Load in 3D Showroom →</button>
+      </article>
+
+      <article class="car-card glass-panel" data-select-model="cybervortex">
+        <div class="card-badge magenta">TRACK EDITION</div>
+        <h3>CyberVortex GT</h3>
+        <p>Ultra-low ground-effect chassis engineered for extreme cornering G-force and neon night runs.</p>
+        <ul class="card-stats">
+          <li><strong>405 km/h</strong> Top Speed</li>
+          <li><strong>1.98 s</strong> 0–100 km/h</li>
+          <li><strong>125 kWh</strong> Cryo-Pack</li>
+        </ul>
+        <button class="card-cta">Load in 3D Showroom →</button>
+      </article>
+
+      <article class="car-card glass-panel" data-select-model="solaris">
+        <div class="card-badge gold">ENDURANCE</div>
+        <h3>Solaris EV-R</h3>
+        <p>Graphene-infused solar body panels paired with regenerative flux turbines for 920 km range.</p>
+        <ul class="card-stats">
+          <li><strong>392 km/h</strong> Top Speed</li>
+          <li><strong>2.10 s</strong> 0–100 km/h</li>
+          <li><strong>160 kWh</strong> Solar-Flux</li>
+        </ul>
+        <button class="card-cta">Load in 3D Showroom →</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- Interactive Comparison & Features Section -->
+  <section id="comparison" class="content-section">
+    <div class="section-header">
+      <span class="hud-tag">TECHNICAL MATRIX</span>
+      <h2>Interactive Comparison &amp; Features</h2>
+      <p>Compare hypercar architecture and toggle highlight metrics.</p>
+    </div>
+
+    <div class="comparison-wrapper glass-panel">
+      <div class="metric-filter" id="metric-filter">
+        <button class="filter-btn active" data-metric="all">All Metrics</button>
+        <button class="filter-btn" data-metric="performance">Performance</button>
+        <button class="filter-btn" data-metric="powertrain">Powertrain &amp; Aero</button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              <th>Phantom X9</th>
+              <th>CyberVortex GT</th>
+              <th>Solaris EV-R</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="performance">
+              <td>Top Speed</td>
+              <td class="highlight-cell">428 km/h</td>
+              <td>405 km/h</td>
+              <td>392 km/h</td>
+            </tr>
+            <tr data-cat="performance">
+              <td>0–100 km/h</td>
+              <td class="highlight-cell">1.85 sec</td>
+              <td>1.98 sec</td>
+              <td>2.10 sec</td>
+            </tr>
+            <tr data-cat="performance">
+              <td>Peak Output</td>
+              <td class="highlight-cell">1,850 HP</td>
+              <td>1,680 HP</td>
+              <td>1,520 HP</td>
+            </tr>
+            <tr data-cat="powertrain">
+              <td>Battery &amp; Range</td>
+              <td>140 kWh / 780 km</td>
+              <td>125 kWh / 690 km</td>
+              <td class="highlight-cell">160 kWh / 920 km</td>
+            </tr>
+            <tr data-cat="powertrain">
+              <td>Aero Downforce</td>
+              <td>940 kg @ 300 km/h</td>
+              <td class="highlight-cell">1,120 kg @ 300 km/h</td>
+              <td>860 kg @ 300 km/h</td>
+            </tr>
+            <tr data-cat="powertrain">
+              <td>Chassis Material</td>
+              <td>Carbon-Titanium Monocoque</td>
+              <td>Forged Aero-Carbon</td>
+              <td>Graphene-Solar Composite</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>HYPERDRIVE 3D // Built with Three.js &amp; WebGL • Interactive Hypercar Configurator</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
