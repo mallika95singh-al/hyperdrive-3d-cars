@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYPERDRIVE // 3D Cockpit Driving Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="simulator.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="theme-cyan">
+  <!-- Full-Screen Three.js 3D Viewport -->
+  <canvas id="sim-canvas"></canvas>
+
+  <!-- Top Navigation & Car Selector Bar -->
+  <header class="top-bar glass-panel">
+    <div class="top-left">
+      <a href="index.html" class="back-btn" title="Return to 3D Showroom">
+        <span class="back-icon">←</span>
+        <span>3D Showroom</span>
+      </a>
+      <div class="sim-brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">HYPERDRIVE COCKPIT</span>
+      </div>
+    </div>
+
+    <div class="car-selector" id="car-selector" role="group" aria-label="Select Concept Hypercar">
+      <button class="car-btn active" data-car="aether">
+        <span class="car-swatch swatch-aether"></span>
+        <span class="car-name">Aether White EV</span>
+      </button>
+      <button class="car-btn" data-car="mirage">
+        <span class="car-swatch swatch-mirage"></span>
+        <span class="car-name">Mirage Chrome Hover</span>
+      </button>
+      <button class="car-btn" data-car="aurelia">
+        <span class="car-swatch swatch-aurelia"></span>
+        <span class="car-name">Aurelia Gold Luxury</span>
+      </button>
+    </div>
+
+    <div class="top-right">
+      <button id="cam-toggle-btn" class="hud-pill-btn" title="Toggle Camera (V)">
+        <span class="cam-icon">🎥</span>
+        <span id="cam-label">Cockpit View</span>
+      </button>
+      <button id="help-toggle-btn" class="hud-pill-btn" title="Keyboard Controls">⌨ Controls</button>
+    </div>
+  </header>
+
+  <!-- Controls Help Modal -->
+  <div id="controls-toast" class="controls-toast glass-panel hidden">
+    <div class="toast-header">
+      <span>CONTROLS // KEYBOARD &amp; TOUCH</span>
+      <button id="close-help-btn" class="mini-close">✕</button>
+    </div>
+    <div class="toast-grid">
+      <div><kbd>W</kbd> / <kbd>↑</kbd> Accelerator</div>
+      <div><kbd>S</kbd> / <kbd>↓</kbd> Brake</div>
+      <div><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd> Steer</div>
+      <div><kbd>C</kbd> Clutch Pedal</div>
+      <div><kbd>E</kbd> / <kbd>Q</kbd> or <kbd>Shift</kbd> Gear Up/Down</div>
+      <div><kbd>Enter</kbd> Engine Start / Stop</div>
+      <div><kbd>V</kbd> Cockpit / Chase Cam</div>
+      <div><kbd>M</kbd> Ambient Music</div>
+    </div>
+  </div>
+
+  <!-- Gear / Clutch Warning Banner -->
+  <div id="gear-warning" class="gear-warning hidden">
+    ⚠ HOLD CLUTCH (C) TO SHIFT GEARS IN MANUAL MODE
+  </div>
+
+  <!-- Interactive Futuristic Cockpit Dashboard -->
+  <main class="cockpit-hud">
+    <!-- Left Speaker & Audio Pod -->
+    <section class="cockpit-pod speaker-pod glass-panel">
+      <div class="pod-title">
+        <span>AERO ACOUSTICS // L</span>
+        <span class="audio-badge" id="audio-status">STANDBY</span>
+      </div>
+      <div class="speaker-grill">
+        <div class="speaker-cone">
+          <div class="speaker-ring"></div>
+          <div class="speaker-core"></div>
+        </div>
+        <div class="equalizer" id="eq-left">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="audio-controls">
+        <button id="music-toggle" class="action-chip">▶ Synth Music</button>
+        <div class="vol-wrap">
+          <label for="volume-slider">VOL</label>
+          <input type="range" id="volume-slider" min="0" max="100" value="65" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Steering Wheel & Pedals Assembly -->
+    <section class="cockpit-pod steering-pod glass-panel">
+      <div class="steering-container" id="steering-container" title="Drag or use A/D / Arrow keys to steer">
+        <svg id="steering-wheel" viewBox="0 0 240 240" class="steering-svg">
+          <defs>
+            <linearGradient id="wheelRim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2b3446" />
+              <stop offset="50%" stop-color="#0f141e" />
+              <stop offset="100%" stop-color="#39455c" />
+            </linearGradient>
+            <linearGradient id="accentGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00f0ff" />
+              <stop offset="50%" stop-color="#ffd166" />
+              <stop offset="100%" stop-color="#00f0ff" />
+            </linearGradient>
+          </defs>
+          <circle cx="120" cy="120" r="102" fill="none" stroke="url(#wheelRim)" stroke-width="20" />
+          <circle cx="120" cy="120" r="102" fill="none" stroke="url(#accentGlow)" stroke-width="2.5" stroke-dasharray="110 40 110 40" opacity="0.85" />
+          <rect x="114" y="10" width="12" height="16" rx="3" fill="#00f0ff" />
+          <path d="M24 120 L84 120 L95 135 L28 135 Z" fill="#1b2230" stroke="#455570" stroke-width="1.5" />
+          <path d="M216 120 L156 120 L145 135 L212 135 Z" fill="#1b2230" stroke="#455570" stroke-width="1.5" />
+          <path d="M106 150 L134 150 L128 214 L112 214 Z" fill="#1b2230" stroke="#455570" stroke-width="1.5" />
+          <circle cx="120" cy="120" r="36" fill="#0b1019" stroke="#00f0ff" stroke-width="2.5" />
+          <polygon points="120,98 138,128 102,128" fill="none" stroke="#ffd166" stroke-width="2.5" />
+          <text x="120" y="142" text-anchor="middle" fill="#9fb4d1" font-family="Orbitron" font-size="8" letter-spacing="1.5">HYPER</text>
+        </svg>
+        <div class="steer-angle-readout" id="steer-readout">0°</div>
+      </div>
+
+      <!-- Metallic Pedals: Clutch, Brake, Accelerator -->
+      <div class="pedals-row">
+        <button class="pedal-btn pedal-clutch" id="pedal-clutch" data-pedal="clutch">
+          <div class="pedal-plate">
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+          </div>
+          <span class="pedal-label">CLUTCH <small>[C]</small></span>
+        </button>
+
+        <button class="pedal-btn pedal-brake" id="pedal-brake" data-pedal="brake">
+          <div class="pedal-plate">
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+          </div>
+          <span class="pedal-label">BRAKE <small>[S]</small></span>
+        </button>
+
+        <button class="pedal-btn pedal-accel" id="pedal-accel" data-pedal="accel">
+          <div class="pedal-plate pedal-tall">
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+            <span class="pedal-grip"></span>
+          </div>
+          <span class="pedal-label">GAS <small>[W]</small></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Center Digital Instrument Cluster + Infotainment Screen -->
+    <section class="cockpit-pod center-console glass-panel">
+      <!-- Digital Instrument Cluster -->
+      <div class="instrument-cluster">
+        <div class="gauge-card">
+          <svg viewBox="0 0 120 80" class="arc-gauge">
+            <path d="M 15 70 A 45 45 0 0 1 105 70" class="arc-bg" />
+            <path d="M 15 70 A 45 45 0 0 1 105 70" class="arc-fill speed-arc" id="speed-arc" />
+          </svg>
+          <div class="gauge-val" id="speed-value">0</div>
+          <div class="gauge-unit">KM/H</div>
+        </div>
+
+        <div class="cluster-mid">
+          <div class="gear-indicator-box">
+            <span class="gear-tag">GEAR</span>
+            <span class="gear-big" id="gear-display">P</span>
+            <span class="mode-tag" id="trans-mode-tag">AUTO</span>
+          </div>
+          <button id="engine-btn" class="engine-start-btn" title="Start / Stop Engine (Enter)">
+            <span class="eng-ring"></span>
+            <span id="engine-btn-text">START</span>
+          </button>
+          <div class="battery-bar-wrap">
+            <span class="bat-label">ENERGY <strong id="battery-pct">98%</strong></span>
+            <div class="bat-track">
+              <div class="bat-fill" id="battery-fill" style="width: 98%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="gauge-card">
+          <svg viewBox="0 0 120 80" class="arc-gauge">
+            <path d="M 15 70 A 45 45 0 0 1 105 70" class="arc-bg" />
+            <path d="M 15 70 A 45 45 0 0 1 105 70" class="arc-fill rpm-arc" id="rpm-arc" />
+          </svg>
+          <div class="gauge-val" id="rpm-value">0.0</div>
+          <div class="gauge-unit">x1000 RPM</div>
+        </div>
+      </div>
+
+      <!-- Center Touch Infotainment Screen -->
+      <div class="infotainment-screen">
+        <div class="app-tabs" role="tablist">
+          <button class="app-tab active" data-app="nav">🗺 Nav</button>
+          <button class="app-tab" data-app="climate">❄ Climate</button>
+          <button class="app-tab" data-app="media">🎵 Media</button>
+          <button class="app-tab" data-app="diag">⚡ Diag</button>
+          <button class="app-tab" data-app="lighting">✨ Neon</button>
+        </div>
+
+        <div class="app-viewport">
+          <div class="app-panel active" id="app-nav">
+            <div class="nav-layout">
+              <canvas id="minimap-canvas" width="170" height="100"></canvas>
+              <div class="nav-info">
+                <div class="nav-route">NEO-TOKYO HYPERWAY</div>
+                <div class="nav-stat">Heading: <strong id="nav-heading">N 000°</strong></div>
+                <div class="nav-stat">Distance: <strong id="nav-distance">0.00 km</strong></div>
+                <div class="nav-stat">Next Sector: <strong>Apex Spire</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-panel" id="app-climate">
+            <div class="climate-grid">
+              <div class="temp-ctrl">
+                <span class="sub-lbl">CABIN TEMP</span>
+                <div class="temp-row">
+                  <button class="ctrl-sq" id="temp-down">−</button>
+                  <span class="temp-val" id="temp-val">21°C</span>
+                  <button class="ctrl-sq" id="temp-up">+</button>
+                </div>
+              </div>
+              <div class="fan-ctrl">
+                <span class="sub-lbl">FAN SPEED: <strong id="fan-val">3</strong></span>
+                <input type="range" id="fan-slider" min="1" max="5" value="3" />
+                <div class="climate-toggles">
+                  <button class="chip-toggle active" id="ac-toggle">A/C ON</button>
+                  <button class="chip-toggle active" id="dual-toggle">DUAL ZONE</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-panel" id="app-media">
+            <div class="media-panel">
+              <div class="track-info">
+                <div class="track-title" id="track-title">Synthwave Overdrive // 128 BPM</div>
+                <div class="track-sub">Spatial 3D Cockpit Audio Engine</div>
+              </div>
+              <div class="media-btns">
+                <button class="ctrl-sq" id="prev-track">⏮</button>
+                <button class="action-chip" id="media-play-btn">▶ Play / Pause</button>
+                <button class="ctrl-sq" id="next-track">⏭</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="app-panel" id="app-diag">
+            <div class="diag-grid">
+              <div class="diag-item"><span>Powertrain</span><strong id="diag-power">OPTIMAL</strong></div>
+              <div class="diag-item"><span>Core Temp</span><strong id="diag-temp">42°C</strong></div>
+              <div class="diag-item"><span>Aero / Hover</span><strong id="diag-aero">ACTIVE</strong></div>
+              <div class="diag-item"><span>Downforce</span><strong id="diag-downforce">0 kg</strong></div>
+            </div>
+          </div>
+
+          <div class="app-panel" id="app-lighting">
+            <div class="lighting-grid">
+              <button class="neon-btn active" data-theme="cyan">Cyan Pulse</button>
+              <button class="neon-btn" data-theme="gold">Gold Luxury</button>
+              <button class="neon-btn" data-theme="chrome">Chrome Hyper</button>
+              <button class="neon-btn" data-theme="amber">Amber Stealth</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transmission & Gear Shifter + Right Speaker Pod -->
+    <section class="cockpit-pod shifter-pod glass-panel">
+      <div class="pod-title">
+        <span>TRANSMISSION</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="mode-auto" data-mode="auto">AUTO</button>
+          <button class="mode-btn" id="mode-manual" data-mode="manual">MANUAL</button>
+        </div>
+      </div>
+
+      <div class="gear-grid auto-gears" id="auto-gear-grid">
+        <button class="gear-btn active" data-gear="P">P</button>
+        <button class="gear-btn" data-gear="R">R</button>
+        <button class="gear-btn" data-gear="N">N</button>
+        <button class="gear-btn" data-gear="D">D</button>
+      </div>
+
+      <div class="gear-grid manual-gears hidden" id="manual-gear-grid">
+        <button class="gear-btn" data-gear="R">R</button>
+        <button class="gear-btn" data-gear="N">N</button>
+        <button class="gear-btn" data-gear="1">1</button>
+        <button class="gear-btn" data-gear="2">2</button>
+        <button class="gear-btn" data-gear="3">3</button>
+        <button class="gear-btn" data-gear="4">4</button>
+        <button class="gear-btn" data-gear="5">5</button>
+        <button class="gear-btn" data-gear="6">6</button>
+      </div>
+
+      <div class="pod-title mt-sm">
+        <span>AERO ACOUSTICS // R</span>
+      </div>
+      <div class="speaker-grill compact">
+        <div class="speaker-cone">
+          <div class="speaker-ring"></div>
+          <div class="speaker-core"></div>
+        </div>
+        <div class="equalizer" id="eq-right">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="simulator.js"></script>
+</body>
+</html>
